@@ -5,6 +5,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/ReactToastify.css";
 import { registerRoute } from "./../utils/APIRoutes";
 import axios from "axios";
+import { useEncryption } from "../context/EncryptionContext";
 import {
   AuthPage,
   AuthCard,
@@ -25,6 +26,7 @@ const toastOptions = {
 
 function Register() {
   const navigate = useNavigate();
+  const { generateAndUploadKeys } = useEncryption();
   useEffect(() => {
     if (localStorage.getItem("chat-app-user")) navigate("/");
   }, [navigate]);
@@ -73,6 +75,13 @@ function Register() {
       toast.error(data.msg, toastOptions);
     } else {
       localStorage.setItem("chat-app-user", JSON.stringify(data.user));
+      try {
+        await generateAndUploadKeys(password);
+        toast.success("Encryption keys generated", toastOptions);
+      } catch (err) {
+        console.error("Key generation failed:", err);
+        toast.error("Account created but encryption setup failed", toastOptions);
+      }
       navigate("/");
     }
   };

@@ -7,6 +7,7 @@ import { getAllMessagesRoute, sendMessageRoute } from "../utils/APIRoutes";
 import { useEffect, useRef, useState } from "react";
 import GroupSettings from "./GroupSettings";
 import { avatarSrc, formatDay, formatTime, senderColor } from "../utils/format";
+import { useEncryption } from "../context/EncryptionContext";
 
 // Subtle WhatsApp-style doodle wallpaper (dark)
 const chatWallpaper = `url("data:image/svg+xml,${encodeURIComponent(
@@ -16,13 +17,26 @@ const chatWallpaper = `url("data:image/svg+xml,${encodeURIComponent(
 function ChatContainer({ currentChat, currentUser, socket, onMessageSent, onBack }) {
   const [messages, setMessages] = useState([]);
   const scrollRef = useRef();
+  const { encryptMsg, decryptMsg, getPublicKey, keys } = useEncryption();
 
   const handleSendMsg = async (msg, imageFile) => {
     const formData = new FormData();
     formData.append("from", currentUser._id);
     formData.append("to", currentChat._id);
     formData.append("isGroup", Boolean(currentChat?.isGroup));
-    if (msg) formData.append("message", msg);
+
+    let messagePayload = msg;
+    if (msg && keys?.privateKey) {
+      try {
+        const recipientPubKey = await getPublicKey(currentChat._id);
+        const encrypted = encryptMsg(msg, recipientPubKey);
+        messagePayload = JSON.stringify({ encrypted: true, ciphertext: encrypted.ciphertext, nonce: encrypted.nonce, version: 1 });
+      } catch (err) {
+        console.error("Encryption failed, sending plaintext:", err);
+      }
+    }
+
+    if (messagePayload) formData.append("message", messagePayload);
     if (imageFile) formData.append("image", imageFile);
 
     try {
@@ -117,13 +131,34 @@ function ChatContainer({ currentChat, currentUser, socket, onMessageSent, onBack
             },
           }
         );
-        setMessages(response.data.projectedMessages);
+        let msgs = response.data.projectedMessages;
+
+        if (keys?.privateKey) {
+          const decrypted = await Promise.all(
+            msgs.map(async (m) => {
+              if (!m.encrypted || !m.ciphertext || !m.nonce) return m;
+              try {
+                const otherPubKey = await getPublicKey(
+                  m.fromSelf ? currentChat._id : m.sender._id
+                );
+                const plaintext = decryptMsg(m.ciphertext, m.nonce, otherPubKey);
+                return { ...m, message: plaintext };
+              } catch (err) {
+                console.error("Decryption failed for message:", err);
+                return m;
+              }
+            })
+          );
+          msgs = decrypted;
+        }
+
+        setMessages(msgs);
       } catch (error) {
         console.error("Error fetching messages:", error);
       }
     };
     fetchMessages();
-  }, [currentChat, currentUser]);
+  }, [currentChat, currentUser, keys, getPublicKey, decryptMsg]);
 
   // Group messages by day for WhatsApp-style date dividers
   const dayGroups = [];
