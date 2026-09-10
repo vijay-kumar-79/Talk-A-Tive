@@ -27,6 +27,18 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: "",
   },
+  publicKey: {
+    type: String,
+    default: null,
+  },
+  encryptedPrivateKey: {
+    type: String,
+    default: null,
+  },
+  keyVersion: {
+    type: Number,
+    default: 1,
+  },
 });
 
 module.exports = mongoose.model("User", userSchema);

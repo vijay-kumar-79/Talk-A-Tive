@@ -7,7 +7,11 @@ const msgSchema = mongoose.Schema(
       image: {
         public_id: { type: String },
         url: { type: String }
-      }
+      },
+      encrypted: { type: Boolean, default: false },
+      ciphertext: { type: String },
+      nonce: { type: String },
+      version: { type: Number, default: 1 }
     },
     users: {
       type: [{
