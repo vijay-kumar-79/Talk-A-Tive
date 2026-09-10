@@ -7,3 +7,5 @@ export const sendMessageRoute = `${host}/api/messages/addmsg`;
 export const getAllMessagesRoute = `${host}/api/messages/getmsg`;
 export const conversationsRoute = `${host}/api/messages/conversations`;
 export const newChatUsersRoute = `${host}/api/auth/newchatusers`;
+export const uploadKeysRoute = `${host}/api/keys`;
+export const getPrivateKeyRoute = `${host}/api/keys/private`;
