@@ -6,6 +6,7 @@ import { conversationsRoute, host } from "../utils/APIRoutes";
 import Contacts from "./../components/Contacts";
 import Welcome from "../components/Welcome";
 import ChatContainer from "../components/ChatContainer";
+import KeyRotationModal from "../components/KeyRotationModal";
 import { io } from "socket.io-client";
 
 function Chat() {
@@ -14,6 +15,7 @@ function Chat() {
   const [currentUser, setCurrentUser] = useState(undefined);
   const [currentChat, setCurrentChat] = useState(undefined);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [showKeyRotation, setShowKeyRotation] = useState(false);
   const socket = useRef();
 
   useEffect(() => {
@@ -72,6 +74,9 @@ function Chat() {
             currentChat={currentChat}
             refreshConversations={fetchConversations}
           />
+          <KeyRotationButton onClick={() => setShowKeyRotation(true)}>
+            Rotate Encryption Keys
+          </KeyRotationButton>
         </div>
         <div className="pane chat-pane">
           {isLoaded && !currentChat && <Welcome currentUser={currentUser} />}
@@ -86,6 +91,9 @@ function Chat() {
           )}
         </div>
       </div>
+      {showKeyRotation && (
+        <KeyRotationModal onClose={() => setShowKeyRotation(false)} />
+      )}
     </Container>
   );
 }
@@ -163,6 +171,24 @@ const Container = styled.div`
     &.with-chat .chat-pane {
       animation: pane-slide-in 0.22s ease-out;
     }
+  }
+`;
+
+const KeyRotationButton = styled.button`
+  background: none;
+  border: none;
+  border-top: 1px solid var(--divider);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  cursor: pointer;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  width: 100%;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: var(--bg-elevated);
+    color: var(--text);
   }
 `;
 
