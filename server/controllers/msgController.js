@@ -25,7 +25,23 @@ module.exports.addMessage = async (req, res, next) => {
         },
       };
     } else if (message) {
-      messageData = { text: message };
+      // Check if message is encrypted
+      try {
+        const parsed = JSON.parse(message);
+        if (parsed.encrypted && parsed.ciphertext && parsed.nonce) {
+          messageData = {
+            encrypted: true,
+            ciphertext: parsed.ciphertext,
+            nonce: parsed.nonce,
+            version: parsed.version || 1,
+          };
+        } else {
+          messageData = { text: message };
+        }
+      } catch (e) {
+        // Not JSON, treat as plain text
+        messageData = { text: message };
+      }
     } else {
       return res.status(400).json({ msg: "Message or image is required" });
     }
@@ -83,6 +99,10 @@ module.exports.getMessages = async (req, res, next) => {
       fromSelf: msg.sender._id.toString() === from,
       message: msg.message.text,
       image: msg.message.image,
+      encrypted: msg.message.encrypted || false,
+      ciphertext: msg.message.ciphertext,
+      nonce: msg.message.nonce,
+      version: msg.message.version,
       timestamp: msg.createdAt,
       isGroup: msg.isGroup,
       sender: {
