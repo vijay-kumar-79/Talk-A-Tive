@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import styled from "styled-components";
 import { avatarSrc } from "../utils/format";
+import { initSodium, generateGroupKey, encryptGroupKey } from "../utils/crypto";
 
 const GroupCreateModal = ({ onClose, onGroupCreated }) => {
   const [name, setName] = useState("");
@@ -53,7 +54,42 @@ const GroupCreateModal = ({ onClose, onGroupCreated }) => {
         }
       );
 
-      // The response includes populated admin/participants
+      // Generate and distribute group encryption key
+      await initSodium();
+      const groupKey = generateGroupKey();
+
+      // Fetch public keys for all members (admin + participants)
+      const memberIds = [data.group.admin._id, ...data.group.participants.map((p) => p._id)];
+      const membersRes = await axios.get(
+        `${backend}/api/keys/batch`,
+        {
+          params: { ids: memberIds.join(",") },
+          headers: { "user-id": userData._id },
+        }
+      );
+      const publicKeys = membersRes.data.publicKeys; // { [userId]: publicKey }
+
+      // Encrypt the group key for each member and store
+      const encryptedKeys = [];
+      for (const memberId of memberIds) {
+        const memberPublicKey = publicKeys[memberId];
+        if (!memberPublicKey) continue;
+        const encrypted = encryptGroupKey(groupKey, memberPublicKey);
+        encryptedKeys.push({
+          groupId: data.group._id,
+          userId: memberId,
+          ...encrypted,
+        });
+      }
+
+      if (encryptedKeys.length > 0) {
+        await axios.post(
+          `${backend}/api/keys/group`,
+          { keys: encryptedKeys },
+          { headers: { "user-id": userData._id } }
+        );
+      }
+
       onGroupCreated({
         ...data.group,
         admin: {

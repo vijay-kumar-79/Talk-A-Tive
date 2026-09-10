@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Group = require("../models/grpModel");
+const GroupKey = require("../models/groupKeyModel");
 const User = require("../models/userModel");
 
 // In createGroup controller
@@ -24,6 +25,16 @@ module.exports.createGroup = async (req, res, next) => {
       admin: adminId,
       participants: allIds,
     });
+
+    // Create placeholder GroupKey entries for all participants
+    const groupKeyEntries = allIds.map((userId) => ({
+      group: group._id,
+      user: userId,
+      encryptedKey: "pending",
+      nonce: "pending",
+      ephemeralPublicKey: "pending",
+    }));
+    await GroupKey.insertMany(groupKeyEntries);
 
     // Populate the data before returning
     const populatedGroup = await Group.findById(group._id)
