@@ -10,6 +10,7 @@ const Group = require("./models/grpModel");
 const authRoutes = require("./routes/authRoutes");
 const messageRoutes = require("./routes/msgRoutes");
 const groupRoute = require("./routes/grpRoutes");
+const keyRoutes = require("./routes/keyRoutes");
 
 const corsOptions = {
   origin: ["https://talk-a-tive-eight.vercel.app", "http://localhost:3000"],
@@ -42,6 +43,7 @@ app.get("/ping", (_, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/groups", groupRoute);
+app.use("/api/keys", keyRoutes);
 
 // Listen on PORT
 const port = process.env.PORT || 5000;

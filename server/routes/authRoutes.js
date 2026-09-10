@@ -14,4 +14,7 @@ router.post("/setAvatar/:id", setAvatar);
 router.get("/allusers/:id", validateObjectId, getAllUsers);
 router.get("/newchatusers/:id", validateObjectId, getNewChatUsers);
 
+const keyRoutes = require("./keyRoutes");
+router.use("/keys", keyRoutes);
+
 module.exports = router;
