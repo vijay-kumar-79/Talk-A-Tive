@@ -84,7 +84,6 @@ function Login() {
         <AuthCard>
           <Brand>
             <img src={Logo} alt="" />
-            <h1>Talk-A-Tive</h1>
           </Brand>
           {showKeyPrompt ? (
             <AuthForm onSubmit={handleKeyRecovery}>
@@ -127,4 +126,4 @@ function Login() {
   );
 }
 
-export default Login;
+export default Login;
