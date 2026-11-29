@@ -13,7 +13,7 @@ const groupRoute = require("./routes/grpRoutes");
 const keyRoutes = require("./routes/keyRoutes");
 
 const corsOptions = {
-  origin: ["https://talk-a-tive-eight.vercel.app", "http://localhost:3000"],
+  origin: ["https://talk-a-tive-eight.vercel.app", "http://localhost:3000", "https://talkative.thevijay.tech"],
   credentials: true,
 };
 
